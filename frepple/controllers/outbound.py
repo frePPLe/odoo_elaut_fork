@@ -3090,6 +3090,14 @@ class exporter(object):
                 if loads:
                     yield "<loads>"
                     for r, q in loads.items():
+                        if self.map_workcenters[wo.workcenter_id.id]["time_efficiency"]:
+                            # Remove the effect of workcenter efficiency (because frepple will reapply it)
+                            q *= (
+                                self.map_workcenters[wo.workcenter_id.id][
+                                    "time_efficiency"
+                                ]
+                                / 100.0
+                            )
                         yield '<load quantity_fixed="%s" quantity="0"><resource name=%s/></load>' % (
                             q,
                             quoteattr(r),
@@ -3122,6 +3130,13 @@ class exporter(object):
                                 time_left -= round(
                                     (now - tm.date_start).total_seconds() / 60
                                 )
+
+                    if self.map_workcenters[wo.workcenter_id.id]["time_efficiency"]:
+                        # Remove the effect of workcenter efficiency (because frepple will reapply it)
+                        time_left *= (
+                            self.map_workcenters[wo.workcenter_id.id]["time_efficiency"]
+                            / 100.0
+                        )
 
                     yield '<suboperation><operation name=%s priority="%s" type="operation_fixed_time" duration="%s"><location name=%s/><flows>' % (
                         quoteattr("%s - %s" % (suboperation, wo.id)),
